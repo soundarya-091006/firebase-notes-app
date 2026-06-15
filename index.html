@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noto — Smart Notes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Toast Notification -->
+  <div id="toast" role="alert" aria-live="polite"></div>
+
+  <!-- ╔══════════════════════════════╗
+       ║       AUTH SCREEN            ║
+       ╚══════════════════════════════╝ -->
+  <div id="authSection" class="auth-wrap">
+    <div class="auth-left">
+      <div class="auth-brand">
+        <span class="brand-mark">N</span>
+        <span class="brand-name">Noto</span>
+      </div>
+      <div class="auth-hero">
+        <h1 class="auth-headline">Your thoughts,<br/><em>beautifully organised.</em></h1>
+        <p class="auth-sub">A professional workspace for notes that matter. Real-time sync, categories, and full search — all in one place.</p>
+        <ul class="auth-features">
+          <li><i class="fa-solid fa-bolt"></i> Real-time Firebase sync</li>
+          <li><i class="fa-solid fa-tag"></i> Categories &amp; priority tags</li>
+          <li><i class="fa-solid fa-magnifying-glass"></i> Instant full-text search</li>
+          <li><i class="fa-solid fa-lock"></i> Private per-user storage</li>
+        </ul>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-card">
+        <div class="auth-card-header">
+          <h2 id="authHeading">Sign in to Noto</h2>
+          <p id="authSubheading">Enter your credentials to continue</p>
+        </div>
+        <div class="field-group">
+          <label for="email">Email address</label>
+          <div class="input-wrap">
+            <i class="fa-regular fa-envelope"></i>
+            <input type="email" id="email" placeholder="you@example.com" autocomplete="email" />
+          </div>
+        </div>
+        <div class="field-group">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-lock"></i>
+            <input type="password" id="password" placeholder="••••••••" autocomplete="current-password" />
+          </div>
+        </div>
+        <div class="auth-actions">
+          <button id="loginBtn" class="btn-primary btn-full">
+            <span>Sign In</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+          <div class="auth-divider"><span>or</span></div>
+          <button id="signupBtn" class="btn-ghost btn-full">Create a new account</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ╔══════════════════════════════╗
+       ║        MAIN APP              ║
+       ╚══════════════════════════════╝ -->
+  <div id="appSection" style="display:none;">
+
+    <!-- Top Navigation Bar -->
+    <nav class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <span class="brand-mark">N</span>
+          <span class="brand-name">Noto</span>
+        </div>
+        <div class="topbar-search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="searchInput" placeholder="Search notes… (⌘K)" autocomplete="off" />
+          <kbd>⌘K</kbd>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="stat-chip">
+          <i class="fa-regular fa-note-sticky"></i>
+          <span id="noteCount">0</span>
+        </div>
+        <div class="user-chip">
+          <div class="avatar" id="userAvatar">U</div>
+          <span id="userEmail" class="user-email-text">user@email.com</span>
+        </div>
+        <button id="themeToggle" class="icon-btn" title="Toggle theme" aria-label="Toggle theme">
+          <i class="fa-regular fa-moon" id="themeIcon"></i>
+        </button>
+        <button id="logoutBtn" class="btn-danger-sm">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          <span>Sign out</span>
+        </button>
+      </div>
+    </nav>
+
+    <div class="workspace">
+
+      <!-- ── Sidebar ── -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-section">
+          <p class="sidebar-label">Workspace</p>
+          <ul class="nav-list">
+            <li class="nav-item active" data-category="All">
+              <i class="fa-solid fa-layer-group"></i>
+              <span>All Notes</span>
+              <span class="nav-count" id="countAll">0</span>
+            </li>
+            <li class="nav-item" data-category="Pinned">
+              <i class="fa-solid fa-thumbtack"></i>
+              <span>Pinned</span>
+              <span class="nav-count" id="countPinned">0</span>
+            </li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <p class="sidebar-label">Categories</p>
+          <ul class="nav-list">
+            <li class="nav-item" data-category="Work">
+              <i class="fa-solid fa-briefcase"></i>
+              <span>Work</span>
+              <span class="nav-count" id="countWork">0</span>
+            </li>
+            <li class="nav-item" data-category="Study">
+              <i class="fa-solid fa-graduation-cap"></i>
+              <span>Study</span>
+              <span class="nav-count" id="countStudy">0</span>
+            </li>
+            <li class="nav-item" data-category="Personal">
+              <i class="fa-solid fa-house"></i>
+              <span>Personal</span>
+              <span class="nav-count" id="countPersonal">0</span>
+            </li>
+            <li class="nav-item" data-category="Ideas">
+              <i class="fa-solid fa-lightbulb"></i>
+              <span>Ideas</span>
+              <span class="nav-count" id="countIdeas">0</span>
+            </li>
+          </ul>
+        </div>
+        <div class="sidebar-footer">
+          <div class="storage-bar">
+            <div class="storage-bar-fill" id="storageBar"></div>
+          </div>
+          <p class="storage-label"><span id="noteCountSidebar">0</span> of 100 notes used</p>
+        </div>
+      </aside>
+
+      <!-- ── Main Content ── -->
+      <main class="main-content">
+
+        <!-- Content Header -->
+        <div class="content-header">
+          <div class="content-header-left">
+            <h2 class="view-title" id="viewTitle">All Notes</h2>
+            <span class="view-subtitle" id="viewSubtitle">Your complete workspace</span>
+          </div>
+          <div class="content-header-right">
+            <div class="view-toggle">
+              <button class="view-btn active" id="gridViewBtn" title="Grid view">
+                <i class="fa-solid fa-grip"></i>
+              </button>
+              <button class="view-btn" id="listViewBtn" title="List view">
+                <i class="fa-solid fa-list"></i>
+              </button>
+            </div>
+            <button class="btn-primary" id="newNoteBtn">
+              <i class="fa-solid fa-plus"></i>
+              New note
+            </button>
+          </div>
+        </div>
+
+        <!-- Notes Grid / List -->
+        <div id="notesList" class="notes-grid"></div>
+
+        <!-- Empty State -->
+        <div id="emptyState" style="display:none;">
+          <div class="empty-state">
+            <div class="empty-icon">
+              <i class="fa-regular fa-note-sticky"></i>
+            </div>
+            <h3>No notes here yet</h3>
+            <p>Create your first note using the button above.</p>
+            <button class="btn-primary" id="emptyCreateBtn">
+              <i class="fa-solid fa-plus"></i>
+              Create a note
+            </button>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ╔══════════════════════════════╗
+       ║     CREATE / EDIT DRAWER     ║
+       ╚══════════════════════════════╝ -->
+  <div id="noteDrawer" class="drawer-overlay" style="display:none;">
+    <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerHeading">
+      <div class="drawer-header">
+        <h3 id="drawerHeading">New Note</h3>
+        <div class="drawer-header-actions">
+          <button class="icon-btn" id="drawerClose" aria-label="Close drawer">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+      <div class="drawer-body">
+        <div class="field-group">
+          <label for="noteTitle">Title</label>
+          <input type="text" id="noteTitle" placeholder="Give your note a name…" maxlength="120" />
+        </div>
+        <div class="field-group">
+          <label for="noteContent">Content</label>
+          <textarea id="noteContent" placeholder="Start writing…" rows="8"></textarea>
+          <div class="textarea-meta">
+            <span id="wordCount">0 words</span>
+            <span id="charCount">0 / 2000</span>
+          </div>
+        </div>
+        <div class="drawer-row">
+          <div class="field-group" style="flex:1">
+            <label for="noteTag">Category</label>
+            <div class="select-wrap">
+              <select id="noteTag">
+                <option value="Work">Work</option>
+                <option value="Study">Study</option>
+                <option value="Personal">Personal</option>
+                <option value="Ideas">Ideas</option>
+              </select>
+              <i class="fa-solid fa-chevron-down"></i>
+            </div>
+          </div>
+          <div class="field-group" style="flex:1">
+            <label for="notePriority">Priority</label>
+            <div class="select-wrap">
+              <select id="notePriority">
+                <option value="none">None</option>
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+              </select>
+              <i class="fa-solid fa-chevron-down"></i>
+            </div>
+          </div>
+          <div class="field-group">
+            <label for="noteColor">Accent</label>
+            <input type="color" id="noteColor" value="#F59E0B" class="color-swatch" />
+          </div>
+        </div>
+      </div>
+      <div class="drawer-footer">
+        <button class="btn-ghost" id="drawerCancel">Cancel</button>
+        <button class="btn-primary" id="drawerSave">
+          <i class="fa-solid fa-floppy-disk"></i>
+          Save note
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ╔══════════════════════════════╗
+       ║        VIEW MODAL            ║
+       ╚══════════════════════════════╝ -->
+  <div id="viewModal" class="modal-overlay" style="display:none;">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div class="modal-meta">
+          <span class="modal-tag" id="modalTag">Work</span>
+          <span class="modal-priority" id="modalPriority"></span>
+        </div>
+        <div class="modal-header-actions">
+          <button class="icon-btn" id="modalCopyBtn" title="Copy content">
+            <i class="fa-regular fa-copy"></i>
+          </button>
+          <button class="icon-btn" id="modalClose" aria-label="Close">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <h2 class="modal-title" id="modalTitle"></h2>
+        <p class="modal-date" id="modalDate"></p>
+        <div class="modal-content-body" id="modalContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
